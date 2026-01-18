@@ -1,0 +1,187 @@
+{% extends "base/instructor_base.html" %}
+
+{% block title %}Quản lý kiểm tra{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/instructor.css') }}" rel="stylesheet">
+{% endblock %}
+
+{% block instructor_content %}
+<!-- Modern Header -->
+<div class="page-header-modern">
+    <div class="page-header-content">
+        <div class="page-header-text">
+            <h1 class="page-header-title">Quản lý kiểm tra</h1>
+            <p class="page-header-subtitle mb-0">Danh sách bài kiểm tra đã tạo</p>
+        </div>
+    </div>
+    <div class="page-header-actions">
+        <a href="{{ url_for('instructor.create_exam') }}" class="btn btn-light btn-sm">
+            Tạo bài kiểm tra mới
+        </a>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">{{ exams|length }}</div>
+            <div class="stat-label">Tổng bài kiểm tra</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">0</div>
+            <div class="stat-label">Đang diễn ra</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">0</div>
+            <div class="stat-label">Sắp tới</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-content">
+            <div class="stat-value">0</div>
+            <div class="stat-label">Đã kết thúc</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Loại kiểm tra</label>
+            <select class="form-select">
+                <option value="">Tất cả</option>
+                <option value="midterm">Giữa kỳ</option>
+                <option value="final">Cuối kỳ</option>
+                <option value="practical">Thực hành</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Trạng thái</label>
+            <select class="form-select">
+                <option value="">Tất cả</option>
+                <option value="upcoming">Sắp tới</option>
+                <option value="ongoing">Đang diễn ra</option>
+                <option value="ended">Đã kết thúc</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Lớp học</label>
+            <select class="form-select">
+                <option value="">Tất cả</option>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Tìm kiếm</label>
+            <input type="text" class="form-control" placeholder="Tìm theo tên, mã...">
+        </div>
+    </div>
+</div>
+
+<!-- Exams List -->
+<div class="data-table-wrapper">
+    {% if exams %}
+    <div class="table-responsive">
+        <table class="table data-table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Mã kiểm tra</th>
+                    <th>Tên bài kiểm tra</th>
+                    <th>Bài võ</th>
+                    <th>Loại</th>
+                    <th>Thời gian</th>
+                    <th>Lớp</th>
+                    <th>Trạng thái</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exam in exams %}
+                <tr>
+                    <td>
+                        <span class="badge bg-primary">{{ exam.exam_code }}</span>
+                    </td>
+                    <td>
+                        <strong>{{ exam.exam_name }}</strong>
+                    </td>
+                    <td>
+                        {% if exam.video_upload_method == 'routine' and exam.routine %}
+                            <span>{{ exam.routine.routine_name }}</span>
+                        {% elif exam.video_upload_method == 'upload' %}
+                            <span>Video upload</span>
+                        {% else %}
+                            <span class="text-muted">--</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if exam.exam_type == 'midterm' %}
+                        <span class="badge bg-info">Giữa kỳ</span>
+                        {% elif exam.exam_type == 'final' %}
+                        <span class="badge bg-danger">Cuối kỳ</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Thực hành</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="small">
+                            <div class="mb-1">
+                                {{ exam.start_time.strftime('%d/%m/%Y') }}
+                            </div>
+                            <div>
+                                {{ exam.start_time.strftime('%H:%M') }} - {{ exam.end_time.strftime('%H:%M') }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        {% if exam.class_obj %}
+                        {{ exam.class_obj.class_name }}
+                        {% else %}
+                        <span class="text-muted">Tất cả</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% set now = now() %}
+                        {% if exam.start_time > now %}
+                        <span class="badge bg-info">Sắp tới</span>
+                        {% elif exam.end_time > now %}
+                        <span class="badge bg-success">Đang diễn ra</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Đã kết thúc</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <div class="btn-group">
+                            <a href="{{ url_for('instructor.exam_detail', exam_id=exam.exam_id) }}" 
+                               class="btn btn-sm btn-outline-primary">
+                                Xem
+                            </a>
+                            <a href="{{ url_for('instructor.exam_detail', exam_id=exam.exam_id) }}" 
+                               class="btn btn-sm btn-outline-success">
+                                Thống kê
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state-compact">
+        <p class="mb-0">Chưa có bài kiểm tra nào</p>
+        <a href="{{ url_for('instructor.create_exam') }}" class="btn btn-primary btn-sm mt-3">
+            Tạo bài kiểm tra mới
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

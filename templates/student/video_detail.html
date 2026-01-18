@@ -1,0 +1,348 @@
+{% extends 'base/student_base.html' %}
+
+{% block title %}{{ (video.routine.routine_name if video and video.routine else (student_video.routine.routine_name if student_video and student_video.routine else 'Video')) }} - Video{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/student.css') }}" rel="stylesheet">
+<style>
+    .nav-tabs .nav-link {
+        color: #495057;
+        border: none;
+        border-bottom: 2px solid transparent;
+        padding: 0.75rem 1.5rem;
+    }
+    .nav-tabs .nav-link:hover {
+        border-color: transparent;
+        border-bottom-color: #dee2e6;
+    }
+    .nav-tabs .nav-link.active {
+        color: #667eea;
+        background-color: transparent;
+        border-color: transparent;
+        border-bottom-color: #667eea;
+        font-weight: 600;
+    }
+    .tab-content {
+        padding-top: 0.75rem;
+    }
+    .video-header-info {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+        margin-top: 0.5rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2">
+    {% set current_video = video if video else student_video %}
+    
+    <!-- Page Header -->
+    <div class="page-header-modern mb-3">
+        <div class="page-header-content">
+            <div class="page-header-text">
+                <h1 class="page-header-title">{{ current_video.routine.routine_name if current_video.routine else 'Video' }}</h1>
+                <div class="d-flex flex-wrap gap-2 align-items-center mt-2">
+                    {% if current_video.routine %}
+                    <span class="badge bg-secondary">{{ current_video.routine.routine_code }}</span>
+                    <span class="student-level-badge 
+                        {% if current_video.routine.level == 'beginner' %}student-level-beginner
+                        {% elif current_video.routine.level == 'intermediate' %}student-level-intermediate
+                        {% elif current_video.routine.level == 'advanced' %}student-level-advanced
+                        {% endif %}">
+                        {% if current_video.routine.level == 'beginner' %}Sơ cấp
+                        {% elif current_video.routine.level == 'intermediate' %}Trung cấp
+                        {% elif current_video.routine.level == 'advanced' %}Nâng cao
+                        {% endif %}
+                    </span>
+                    {% endif %}
+                    {% if current_video.assignment %}
+                    <span class="badge bg-primary">Bài tập</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="page-header-actions">
+            <a href="{{ url_for('student.my_assignments') }}" class="btn btn-light btn-sm">
+                Quay lại
+            </a>
+        </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <ul class="nav nav-tabs mb-2" id="videoTabs" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="result-tab" data-bs-toggle="tab" data-bs-target="#result" type="button" role="tab">
+                Kết Quả Đánh Giá
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="compare-tab" data-bs-toggle="tab" data-bs-target="#compare" type="button" role="tab">
+                So Sánh Video
+            </button>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content" id="videoTabsContent">
+        <!-- Result Tab -->
+        <div class="tab-pane fade show active" id="result" role="tabpanel">
+            {% if video %}
+            <!-- Video and Info Combined -->
+            <div class="row g-2 mb-2">
+                <div class="col-lg-8">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 py-2">
+                            <h5 class="mb-0">Video Của Bạn</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="ratio ratio-16x9">
+                                <video controls playsinline preload="metadata" style="object-fit: contain;">
+                                    <source src="{{ get_video_url(video.video_url) }}" type="video/mp4">
+                                </video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card border-0 shadow-sm">
+                        <div class="card-header bg-white border-0 py-2">
+                            <h5 class="mb-0">Thông Tin Video</h5>
+                        </div>
+                        <div class="card-body p-3">
+                            <div class="student-info-grid">
+                                <div class="student-info-item">
+                                    <div>
+                                        <small class="text-muted d-block">Ngày upload</small>
+                                        <strong>{{ video.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</strong>
+                                    </div>
+                                </div>
+                                <div class="student-info-item">
+                                    <div>
+                                        <small class="text-muted d-block">Thời lượng</small>
+                                        <strong>{{ (video.duration_seconds / 60)|round(1) }} phút</strong>
+                                    </div>
+                                </div>
+                                <div class="student-info-item">
+                                    <div>
+                                        <small class="text-muted d-block">Kích thước</small>
+                                        <strong>{{ video.file_size_mb }} MB</strong>
+                                    </div>
+                                </div>
+                                {% if video.detected_weapon %}
+                                <div class="student-info-item">
+                                    <div>
+                                        <small class="text-muted d-block">Binh khí nhận diện</small>
+                                        <strong><span class="badge bg-info">{{ video.detected_weapon }}</span></strong>
+                                    </div>
+                                </div>
+                                {% endif %}
+                                {% if video.processing_status %}
+                                <div class="student-info-item">
+                                    <div>
+                                        <small class="text-muted d-block">Trạng thái</small>
+                                        <strong>
+                                            {% if video.processing_status == 'completed' %}
+                                                <span class="badge bg-success">Hoàn thành</span>
+                                            {% elif video.processing_status == 'processing' %}
+                                                <span class="badge bg-info">Đang xử lý</span>
+                                            {% elif video.processing_status == 'pending' %}
+                                                <span class="badge bg-secondary">Chờ xử lý</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">Thất bại</span>
+                                            {% endif %}
+                                        </strong>
+                                    </div>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if manual_evaluations %}
+            {% set evaluation = manual_evaluations[0] %}
+            <!-- Scores and Evaluation Combined -->
+            <div class="card border-0 shadow-sm mb-2">
+                <div class="card-header bg-white border-0 py-2 d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">Kết Quả Đánh Giá</h5>
+                    <div>
+                        {% if evaluation.evaluation_method == 'ai' %}
+                        <span class="badge bg-info">AI Tự Động</span>
+                        {% elif evaluation.evaluation_method == 'both' %}
+                        <span class="badge bg-primary">AI + Giảng Viên</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Giảng Viên Chấm</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body p-3">
+                    <!-- Scores Grid -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-3 col-6">
+                            <div class="text-center p-2 bg-light rounded">
+                                <div class="fw-bold fs-5">{{ evaluation.overall_score }}/100</div>
+                                <small class="text-muted">Điểm tổng</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Evaluation Details Compact -->
+                    <div class="row g-2">
+                        {% if evaluation.strengths %}
+                        <div class="col-lg-6">
+                            <div class="p-2 bg-light rounded">
+                                <h6 class="mb-2">Điểm Mạnh</h6>
+                                <p class="mb-0 small" style="white-space: pre-wrap; line-height: 1.6;">{{ evaluation.strengths }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if evaluation.improvements_needed %}
+                        <div class="col-lg-6">
+                            <div class="p-2 bg-light rounded">
+                                <h6 class="mb-2">Cần Cải Thiện</h6>
+                                <p class="mb-0 small" style="white-space: pre-wrap; line-height: 1.6;">{{ evaluation.improvements_needed }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if evaluation.comments %}
+                        <div class="col-12">
+                            <div class="p-2 bg-light rounded">
+                                <h6 class="mb-2">Nhận Xét</h6>
+                                <p class="mb-0 small" style="white-space: pre-wrap; line-height: 1.6;">{{ evaluation.comments }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Evaluation Info Compact -->
+                    <div class="mt-2 pt-2 border-top">
+                        <div class="d-flex flex-wrap" style="gap: 2rem;">
+                            <div>
+                                <small class="text-muted d-block">Ngày chấm</small>
+                                <strong>{{ evaluation.evaluated_at.strftime('%d/%m/%Y %H:%M') }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+                <div class="alert alert-warning mb-0">
+                    Video chưa được giảng viên chấm điểm. Vui lòng chờ giảng viên đánh giá.
+                </div>
+            {% endif %}
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    Vui lòng chọn tab "So Sánh Video" để xem chi tiết.
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Compare Tab -->
+        <div class="tab-pane fade" id="compare" role="tabpanel">
+            {% if current_video %}
+            <div class="row g-2 mb-2">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 py-2">
+                            <h5 class="mb-0">Video Mẫu Chuẩn</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            {% if reference_video %}
+                            {% set ref_url = get_video_url(reference_video) %}
+                            {% if ref_url.startswith('http') and ('youtube.com' in ref_url or 'youtu.be' in ref_url) %}
+                            <div class="p-3 text-center">
+                                <a href="{{ ref_url }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    Mở video mẫu
+                                </a>
+                            </div>
+                            {% else %}
+                            <div class="ratio ratio-16x9">
+                                <video controls playsinline preload="metadata" style="object-fit: contain;">
+                                    <source src="{{ ref_url }}" type="video/mp4">
+                                </video>
+                            </div>
+                            {% endif %}
+                            {% else %}
+                            <div class="p-3 text-center text-muted">
+                                <p class="mb-0">Chưa có video mẫu</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-header bg-white border-0 py-2">
+                            <h5 class="mb-0">Video Của Bạn</h5>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="ratio ratio-16x9">
+                                <video controls playsinline preload="metadata" style="object-fit: contain;">
+                                    <source src="{{ get_video_url(current_video.video_url) }}" type="video/mp4">
+                                </video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white border-0 py-2">
+                    <h5 class="mb-0">Thông Tin Video</h5>
+                </div>
+                <div class="card-body p-3">
+                    <div class="student-info-grid">
+                        <div class="student-info-item">
+                            <div>
+                                <small class="text-muted d-block">Bài võ</small>
+                                <strong>{{ current_video.routine.routine_name if current_video.routine else 'Không có' }}</strong>
+                            </div>
+                        </div>
+                        <div class="student-info-item">
+                            <div>
+                                <small class="text-muted d-block">Thời lượng</small>
+                                <strong>{{ (current_video.duration_seconds / 60)|round(1) }} phút</strong>
+                            </div>
+                        </div>
+                        <div class="student-info-item">
+                            <div>
+                                <small class="text-muted d-block">Kích thước</small>
+                                <strong>{{ current_video.file_size_mb }} MB</strong>
+                            </div>
+                        </div>
+                        <div class="student-info-item">
+                            <div>
+                                <small class="text-muted d-block">Ngày upload</small>
+                                <strong>{{ current_video.uploaded_at.strftime('%d/%m/%Y %H:%M') }}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    Không có thông tin video để so sánh.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/student.js') }}"></script>
+<script>
+    // Switch to compare tab if coming from compare route
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tab') === 'compare') {
+        const compareTab = document.getElementById('compare-tab');
+        if (compareTab) {
+            compareTab.click();
+        }
+    }
+</script>
+{% endblock %}

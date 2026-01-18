@@ -1,0 +1,54 @@
+"""Test configuration for pytest"""
+import os
+from datetime import timedelta
+from dotenv import load_dotenv
+
+load_dotenv()
+
+class TestConfig:
+    """Configuration for testing environment"""
+    use_sqlite = os.getenv('TEST_USE_SQLITE', 'true').lower() == 'true'
+    
+    if use_sqlite:
+        SQLALCHEMY_DATABASE_URI = os.getenv(
+            'TEST_DATABASE_URL',
+            'sqlite:///:memory:'
+        )
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'connect_args': {'check_same_thread': False}
+        }
+    else:
+        SQLALCHEMY_DATABASE_URI = os.getenv(
+            'TEST_DATABASE_URL',
+            os.getenv('DATABASE_URL', 'mysql+pymysql://root:password@localhost/AI_WRTS_TEST')
+        )
+        SQLALCHEMY_ENGINE_OPTIONS = {
+            'pool_pre_ping': True,
+            'pool_recycle': 300,
+            'pool_reset_on_return': 'commit',
+        }
+    
+    SQLALCHEMY_TRACK_MODIFICATIONS = False
+    
+    # Testing
+    TESTING = True
+    
+    # Secret Key
+    SECRET_KEY = 'test-secret-key-for-testing-only'
+    
+    # CSRF
+    WTF_CSRF_ENABLED = False
+    
+    # Upload
+    UPLOAD_FOLDER = 'static/uploads'
+    MAX_CONTENT_LENGTH = 500 * 1024 * 1024
+    MAX_VIDEO_SIZE = 500 * 1024 * 1024
+    ALLOWED_VIDEO_EXTENSIONS = {'mp4', 'avi', 'mov', 'mkv'}
+    ALLOWED_IMAGE_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
+    
+    # Session
+    PERMANENT_SESSION_LIFETIME = timedelta(hours=24)
+    
+    # Flask-Login
+    REMEMBER_COOKIE_DURATION = timedelta(days=30)
+

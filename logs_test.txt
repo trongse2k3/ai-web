@@ -1,0 +1,150 @@
+INFO     tests.conftest:conftest.py:76 ================================================================================
+INFO     tests.conftest:conftest.py:77 TEST SESSION STARTED: 2026-01-18 13:09:06
+INFO     tests.conftest:conftest.py:78 ================================================================================
+ERROR    tests.conftest:conftest.py:61 FAILED: test_assignment_workflow.py::TestAssignmentWorkflow::test_assignment_creation_and_submission
+ERROR    tests.conftest:conftest.py:62    Reason: tests\integration\test_assignment_workflow.py:54: in test_assignment_creation_and_submission
+    assert assignment is not None
+E   assert None is not None
+ERROR    tests.conftest:conftest.py:61 FAILED: test_assignment_workflow.py::TestAssignmentWorkflow::test_assignment_grading_workflow
+ERROR    tests.conftest:conftest.py:62    Reason: tests\integration\test_assignment_workflow.py:154: in test_assignment_grading_workflow
+    assert response.status_code == 200
+E   assert 404 == 200
+E    +  where 404 = <WrapperTestResponse streamed [404 NOT FOUND]>.status_code
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_workflow.py::TestAssignmentWorkflow::test_class_assignment_notification
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_registration_login_flow
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_login_wrong_password
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_login_nonexistent_user
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_protected_route_requires_auth
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_logout_clears_session
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_duplicate_username_registration
+INFO     tests.conftest:conftest.py:58 PASSED: test_auth_flow.py::TestAuthenticationFlow::test_duplicate_email_registration
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_workflow.py::TestClassWorkflow::test_class_proposal_approval_enrollment_flow
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_workflow.py::TestClassWorkflow::test_class_rejection_flow
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_workflow.py::TestClassWorkflow::test_class_enrollment_capacity_limit
+ERROR    tests.conftest:conftest.py:61 FAILED: test_complete_workflows.py::TestCompleteAssignmentLifecycle::test_assignment_creation_submission_grading
+ERROR    tests.conftest:conftest.py:62    Reason: tests\system\test_complete_workflows.py:103: in test_assignment_creation_submission_grading
+    assert assignment is not None
+E   assert None is not None
+INFO     tests.conftest:conftest.py:58 PASSED: test_complete_workflows.py::TestCompleteClassLifecycle::test_class_proposal_to_completion
+INFO     tests.conftest:conftest.py:58 PASSED: test_complete_workflows.py::TestSecurityWorkflow::test_unauthorized_access_attempts
+INFO     tests.conftest:conftest.py:58 PASSED: test_complete_workflows.py::TestSecurityWorkflow::test_cross_user_data_access
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_student_overview
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_score_progression
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_routine_completion
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_strengths_weaknesses
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_class_overview
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_student_ranking
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_system_overview
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_instructor_performance
+INFO     tests.conftest:conftest.py:58 PASSED: test_analytics_service.py::TestAnalyticsService::test_get_trends_data
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_create_assignment_individual_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_create_assignment_class_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_create_assignment_missing_video_fails
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_create_assignment_unapproved_class_fails
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_create_assignment_wrong_instructor_fails
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_assignment_by_id
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_assignments_by_instructor
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_assignments_by_instructor_with_filters
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_assigned_students_individual
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_assigned_students_class
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_submission_status
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_submission_status_with_video
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_get_assignments_for_student
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_can_submit_not_expired
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_can_submit_expired
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_delete_assignment_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_assignment_service.py::TestAssignmentService::test_delete_assignment_unauthorized
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_create_class_proposal_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_create_class_proposal_duplicate_code
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_pending_proposals
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_approved_classes_by_instructor
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_my_proposals
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_approve_class_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_approve_class_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_approve_class_already_processed
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_reject_class_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_reject_class_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_class_by_id
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_class_by_id_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_update_class_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_update_class_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_delete_class_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_enroll_student_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_enroll_student_class_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_enroll_student_already_enrolled
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_enroll_student_class_full
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_enrolled_students
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_available_students
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_remove_student
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_update_enrollment_status
+INFO     tests.conftest:conftest.py:58 PASSED: test_class_service.py::TestClassService::test_get_statistics
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_create_evaluation_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_create_evaluation_video_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_create_evaluation_duplicate_fails
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_get_evaluation_by_video
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_get_evaluation_for_instructor
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_update_evaluation_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_get_pending_submissions
+INFO     tests.conftest:conftest.py:58 PASSED: test_evaluation_service.py::TestEvaluationService::test_get_all_submissions
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_all_weapons
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_create_routine_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_create_routine_duplicate_code
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_routine_by_id
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_routine_by_id_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_routines_by_instructor
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_routines_by_instructor_with_filters
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_update_routine_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_update_routine_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_update_routine_unauthorized
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_publish_routine_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_publish_routine_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_unpublish_routine_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_delete_routine_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_delete_routine_with_videos_fails
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_published_routines
+INFO     tests.conftest:conftest.py:58 PASSED: test_routine_service.py::TestRoutineService::test_get_published_routines_with_filters
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_create_user_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_create_user_duplicate_username
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_create_user_duplicate_email
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_user_by_id
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_user_by_id_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_update_user_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_update_user_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_update_user_duplicate_email
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_delete_user_success
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_delete_user_not_found
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_all_users
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_all_roles
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_total_users_count
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_users_count_by_role
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_recent_users
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_user_stats_by_role
+INFO     tests.conftest:conftest.py:58 PASSED: test_user_service.py::TestUserService::test_get_user_growth_percentage
+INFO     tests.conftest:conftest.py:80 ================================================================================
+INFO     tests.conftest:conftest.py:81 TEST SESSION ENDED: 2026-01-18 13:09:29
+INFO     tests.conftest:conftest.py:82 ================================================================================
+INFO     tests.conftest:conftest.py:87 
+INFO     tests.conftest:conftest.py:88 ================================================================================
+INFO     tests.conftest:conftest.py:89 TEST SUMMARY
+INFO     tests.conftest:conftest.py:90 ================================================================================
+INFO     tests.conftest:conftest.py:91 Total tests collected: 109
+INFO     tests.conftest:conftest.py:92 Tests passed: 106
+INFO     tests.conftest:conftest.py:93 Tests failed: 3
+INFO     tests.conftest:conftest.py:94 Exit status: 1
+INFO     tests.conftest:conftest.py:95 Session result: SOME TESTS FAILED
+INFO     tests.conftest:conftest.py:96 ================================================================================
+INFO     tests.conftest:conftest.py:97 Log file location: d:\KAKAKA\FPT\ai-web\logs_test.txt
+INFO     tests.conftest:conftest.py:98 ================================================================================
+==============================================================================
+2026-01-18 13:09:29 [    INFO] conftest.py:87 - 
+2026-01-18 13:09:29 [    INFO] conftest.py:88 - ================================================================================
+2026-01-18 13:09:29 [    INFO] conftest.py:89 - TEST SUMMARY
+2026-01-18 13:09:29 [    INFO] conftest.py:90 - ================================================================================
+2026-01-18 13:09:29 [    INFO] conftest.py:91 - Total tests collected: 109
+2026-01-18 13:09:29 [    INFO] conftest.py:92 - Tests passed: 106
+2026-01-18 13:09:29 [    INFO] conftest.py:93 - Tests failed: 3
+2026-01-18 13:09:29 [    INFO] conftest.py:94 - Exit status: 1
+2026-01-18 13:09:29 [    INFO] conftest.py:95 - Session result: SOME TESTS FAILED
+2026-01-18 13:09:29 [    INFO] conftest.py:96 - ================================================================================
+2026-01-18 13:09:29 [    INFO] conftest.py:97 - Log file location: d:\KAKAKA\FPT\ai-web\logs_test.txt
+2026-01-18 13:09:29 [    INFO] conftest.py:98 - ================================================================================

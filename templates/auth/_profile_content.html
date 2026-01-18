@@ -1,0 +1,236 @@
+<div class="container-fluid px-3">
+    <div class="profile-header-modern">
+        <div class="profile-header-content">
+            <div class="profile-header-text">
+                <h1 class="profile-header-title">Hồ sơ cá nhân</h1>
+                <p class="profile-header-subtitle mb-0">Xem và cập nhật thông tin tài khoản của bạn</p>
+            </div>
+        </div>
+        <div class="profile-header-actions">
+            <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-light btn-sm">Chỉnh sửa thông tin</a>
+            <a href="{{ url_for('auth.change_password') }}" class="btn btn-light btn-sm">Đổi mật khẩu</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-header-modern {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-header-modern::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.profile-header-content {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-header-title {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.profile-header-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+    margin: 0.25rem 0 0 0;
+}
+
+.profile-header-actions {
+    display: flex;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-header-actions .btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.profile-header-actions .btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+</style>
+
+<div class="container-fluid px-3">
+    <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+            <div class="stat-card-compact">
+                <div class="stat-content-compact">
+                    <div class="stat-value-compact">{{ user.username }}</div>
+                    <div class="stat-label-compact">Username</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card-compact">
+                <div class="stat-content-compact">
+                    <div class="stat-value-compact">{{ user.role.role_name }}</div>
+                    <div class="stat-label-compact">Vai trò</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card-compact">
+                <div class="stat-content-compact">
+                    <div class="stat-value-compact">
+                        {% if user.is_active %}Hoạt động{% else %}Tạm dừng{% endif %}
+                    </div>
+                    <div class="stat-label-compact">Trạng thái</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card-compact">
+                <div class="stat-content-compact">
+                    <div class="stat-value-compact">
+                        {{ user.last_login_at.strftime('%d/%m/%Y') if user.last_login_at else '--' }}
+                    </div>
+                    <div class="stat-label-compact">Đăng nhập gần nhất</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="profile-avatar-wrapper me-3">
+                            <div class="profile-avatar">
+                                {% set display_name = user.full_name or user.username %}
+                                {% if user.avatar_url %}
+                                    <img src="{{ user.avatar_url }}" alt="{{ display_name }}">
+                                {% else %}
+                                    {{ (display_name|default('U'))[0]|upper }}
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div>
+                            <h2 class="mb-1" style="font-size:1.4rem; font-weight:600;">{{ display_name }}</h2>
+                            <div class="text-muted small">{{ user.role.role_name }}</div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section mb-3">
+                        <h6 class="mb-3 fw-bold">Thông tin cá nhân</h6>
+                        <div class="profile-info-grid">
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Email</span>
+                                <span class="profile-info-value">{{ user.email }}</span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Số điện thoại</span>
+                                <span class="profile-info-value {% if not user.phone %}empty{% endif %}">
+                                    {{ user.phone if user.phone else 'Chưa cập nhật' }}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Ngày sinh</span>
+                                <span class="profile-info-value {% if not user.date_of_birth %}empty{% endif %}">
+                                    {{ user.date_of_birth.strftime('%d/%m/%Y') if user.date_of_birth else 'Chưa cập nhật' }}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Giới tính</span>
+                                <span class="profile-info-value {% if not user.gender %}empty{% endif %}">
+                                    {% if user.gender == 'male' %}
+                                        Nam
+                                    {% elif user.gender == 'female' %}
+                                        Nữ
+                                    {% elif user.gender == 'other' %}
+                                        Khác
+                                    {% else %}
+                                        Chưa cập nhật
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Địa chỉ</span>
+                                <span class="profile-info-value {% if not user.address %}empty{% endif %}">
+                                    {{ user.address if user.address else 'Chưa cập nhật' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="profile-section mb-0">
+                        <h6 class="mb-3 fw-bold">Thông tin tài khoản</h6>
+                        <div class="profile-info-grid">
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Trạng thái</span>
+                                <span class="profile-info-value">
+                                    {% if user.is_active %}
+                                        <span class="badge bg-success">Hoạt động</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Tạm dừng</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Email đã xác thực</span>
+                                <span class="profile-info-value">
+                                    {% if user.is_email_verified %}
+                                        <span class="badge bg-success">Đã xác thực</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Chưa xác thực</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Ngày tạo tài khoản</span>
+                                <span class="profile-info-value">
+                                    {{ user.created_at.strftime('%d/%m/%Y %H:%M') }}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Cập nhật lần cuối</span>
+                                <span class="profile-info-value">
+                                    {{ user.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                                </span>
+                            </div>
+                            <div class="profile-info-item">
+                                <span class="profile-info-label">Đăng nhập lần cuối</span>
+                                <span class="profile-info-value">
+                                    {{ user.last_login_at.strftime('%d/%m/%Y %H:%M') if user.last_login_at else 'Chưa có dữ liệu' }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+

@@ -1,0 +1,305 @@
+{% extends "base/instructor_base.html" %}
+
+{% block title %}Quản lý bài tập{% endblock %}
+
+{% block extra_css %}
+<link href="{{ url_for('static', filename='css/instructor.css') }}" rel="stylesheet">
+<style>
+
+.progress {
+    background: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+    transition: width 0.6s ease;
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selectAllCheckbox = document.getElementById('selectAll');
+    const assignmentCheckboxes = document.querySelectorAll('.assignment-checkbox');
+    const deleteSelectedBtn = document.getElementById('deleteSelectedBtn');
+
+    selectAllCheckbox.addEventListener('change', function() {
+        assignmentCheckboxes.forEach(checkbox => {
+            checkbox.checked = this.checked;
+        });
+        updateDeleteButton();
+    });
+
+    assignmentCheckboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            updateSelectAllState();
+            updateDeleteButton();
+        });
+    });
+
+    function updateSelectAllState() {
+        const allChecked = Array.from(assignmentCheckboxes).every(cb => cb.checked);
+        const someChecked = Array.from(assignmentCheckboxes).some(cb => cb.checked);
+        selectAllCheckbox.checked = allChecked;
+        selectAllCheckbox.indeterminate = someChecked && !allChecked;
+    }
+
+    function updateDeleteButton() {
+        const selectedCount = Array.from(assignmentCheckboxes).filter(cb => cb.checked).length;
+        if (selectedCount > 0) {
+            deleteSelectedBtn.style.display = 'inline-block';
+            deleteSelectedBtn.innerHTML = `Xóa đã chọn (${selectedCount})`;
+        } else {
+            deleteSelectedBtn.style.display = 'none';
+        }
+    }
+
+    deleteSelectedBtn.addEventListener('click', function() {
+        const selectedIds = Array.from(assignmentCheckboxes)
+            .filter(cb => cb.checked)
+            .map(cb => cb.value);
+
+        if (selectedIds.length === 0) {
+            return;
+        }
+
+        if (!confirm(`Bạn có chắc chắn muốn xóa ${selectedIds.length} bài tập đã chọn?`)) {
+            return;
+        }
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ url_for("instructor.delete_assignments_bulk") }}';
+        
+        selectedIds.forEach(id => {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'assignment_ids';
+            input.value = id;
+            form.appendChild(input);
+        });
+
+        const csrfTokenDiv = document.getElementById('csrf-token');
+        if (csrfTokenDiv) {
+            const csrfToken = document.createElement('input');
+            csrfToken.type = 'hidden';
+            csrfToken.name = 'csrf_token';
+            csrfToken.value = csrfTokenDiv.textContent.trim();
+            form.appendChild(csrfToken);
+        }
+
+        document.body.appendChild(form);
+        form.submit();
+    });
+});
+</script>
+{% endblock %}
+
+{% block instructor_content %}
+<div id="csrf-token" style="display: none;">{{ generate_csrf() }}</div>
+<!-- Modern Header -->
+<div class="page-header-modern">
+    <div class="page-header-content">
+        <div class="page-header-text">
+            <h1 class="page-header-title">Quản lý bài tập</h1>
+            <p class="page-header-subtitle">Danh sách bài tập đã giao</p>
+        </div>
+    </div>
+    <div class="page-header-actions">
+        <button type="button" id="deleteSelectedBtn" class="btn btn-danger btn-sm me-2" style="display: none;">
+            Xóa đã chọn
+        </button>
+        <a href="{{ url_for('instructor.create_assignment') }}" class="btn btn-primary btn-sm">
+            Giao bài tập mới
+        </a>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="stats-grid">
+    <div class="stat-card" style="border-left: 4px solid #3b82f6;">
+        <div class="stat-content">
+            <div class="stat-value" style="color: #3b82f6;">{{ assignments|length }}</div>
+            <div class="stat-label">Tổng bài tập</div>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="border-left: 4px solid #f59e0b;">
+        <div class="stat-content">
+            <div class="stat-value" style="color: #f59e0b;">{{ stats.pending if stats is defined else 0 }}</div>
+            <div class="stat-label">Chờ nộp</div>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="border-left: 4px solid #8b5cf6;">
+        <div class="stat-content">
+            <div class="stat-value" style="color: #8b5cf6;">{{ stats.submitted if stats is defined else 0 }}</div>
+            <div class="stat-label">Chờ chấm</div>
+        </div>
+    </div>
+    
+    <div class="stat-card" style="border-left: 4px solid #10b981;">
+        <div class="stat-content">
+            <div class="stat-value" style="color: #10b981;">{{ stats.graded if stats is defined else 0 }}</div>
+            <div class="stat-label">Đã hoàn thành</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <form method="get" action="{{ url_for('instructor.assignments') }}">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label">Loại bài tập</label>
+                <select class="form-select" name="assignment_type">
+                    <option value="" {{ 'selected' if (assignment_type == '' or not assignment_type) else '' }}>Tất cả</option>
+                    <option value="individual" {{ 'selected' if assignment_type == 'individual' else '' }}>Cá nhân</option>
+                    <option value="class" {{ 'selected' if assignment_type == 'class' else '' }}>Lớp học</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Độ ưu tiên</label>
+                <select class="form-select" name="priority">
+                    <option value="" {{ 'selected' if (priority == '' or not priority) else '' }}>Tất cả</option>
+                    <option value="urgent" {{ 'selected' if priority == 'urgent' else '' }}>Khẩn cấp</option>
+                    <option value="high" {{ 'selected' if priority == 'high' else '' }}>Cao</option>
+                    <option value="normal" {{ 'selected' if priority == 'normal' else '' }}>Trung bình</option>
+                    <option value="low" {{ 'selected' if priority == 'low' else '' }}>Thấp</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Trạng thái</label>
+                <select class="form-select" disabled>
+                    <option value="">(Sắp có)</option>
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1">Lọc</button>
+                <a href="{{ url_for('instructor.assignments') }}" class="btn btn-outline-secondary">Đặt lại</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Assignments List -->
+<div class="data-table-wrapper">
+    {% if assignments %}
+    <div class="table-responsive">
+        <table class="table data-table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th width="40">
+                        <input type="checkbox" id="selectAll" title="Chọn tất cả">
+                    </th>
+                    <th>Bài võ</th>
+                    <th>Loại</th>
+                    <th>Đối tượng</th>
+                    <th>Ngày tạo</th>
+                    <th>Deadline</th>
+                    <th>Phương thức chấm</th>
+                    <th>Tiến độ</th>
+                    <th>Độ ưu tiên</th>
+                    <th class="text-end">Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td>
+                        <input type="checkbox" class="assignment-checkbox" value="{{ assignment.assignment_id }}">
+                    </td>
+                    <td>
+                        <div>
+                            <strong style="font-size: 1rem; color: #1f2937;">{{ assignment.routine.routine_name }}</strong>
+                            <br>
+                            <small class="text-muted">{{ assignment.routine.level }}</small>
+                        </div>
+                    </td>
+                    <td>
+                        {% if assignment.assignment_type == 'individual' %}
+                        <span class="badge bg-info">Cá nhân</span>
+                        {% else %}
+                        <span class="badge bg-primary">Lớp học</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if assignment.assignment_type == 'individual' %}
+                            {{ assignment.student.full_name if assignment.student else 'N/A' }}
+                        {% else %}
+                            {{ assignment.class_obj.class_name if assignment.class_obj else 'N/A' }}
+                        {% endif %}
+                    </td>
+                    <td>
+                        <small style="color: #6b7280;">{{ assignment.created_at.strftime('%d/%m/%Y') if assignment.created_at else 'N/A' }}</small>
+                        <br>
+                        <small class="text-muted">{{ assignment.created_at.strftime('%H:%M') if assignment.created_at else '' }}</small>
+                    </td>
+                    <td>
+                        {% if assignment.deadline %}
+                        <span style="color: #374151;">{{ assignment.deadline.strftime('%d/%m/%Y') }}</span>
+                        <br>
+                        <small class="text-muted">{{ assignment.deadline.strftime('%H:%M') }}</small>
+                        {% else %}
+                        <span class="text-muted">Không có</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if assignment.grading_method == 'ai' %}
+                        <span class="badge bg-info">AI</span>
+                        {% elif assignment.grading_method == 'both' %}
+                        <span class="badge bg-primary">AI + GV</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Thủ công</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if assignment_stats and assignment_stats.get(assignment.assignment_id) %}
+                        {% set stats = assignment_stats[assignment.assignment_id] %}
+                        <div>
+                            <small class="text-muted">Đã nộp:</small>
+                            <strong>{{ stats.submitted + stats.graded }}/{{ stats.total_students }}</strong>
+                        </div>
+                        <div class="mt-1">
+                            <small class="text-muted">Đã chấm:</small>
+                            <strong class="text-success">{{ stats.graded }}/{{ stats.total_students }}</strong>
+                        </div>
+                        {% else %}
+                        <span class="text-muted">-</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if assignment.priority == 'urgent' %}
+                        <span class="badge bg-danger">Khẩn cấp</span>
+                        {% elif assignment.priority == 'high' %}
+                        <span class="badge bg-warning text-dark">Cao</span>
+                        {% elif assignment.priority == 'normal' %}
+                        <span class="badge bg-info">Trung bình</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Thấp</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{{ url_for('instructor.assignment_detail', assignment_id=assignment.assignment_id) }}" 
+                           class="btn btn-sm btn-outline-primary">
+                            Chi tiết
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state-compact">
+        <p class="mb-0" style="font-size: 1.1rem; color: #6b7280;">Chưa có bài tập nào</p>
+        <a href="{{ url_for('instructor.create_assignment') }}" class="btn btn-primary btn-sm mt-3">
+            Giao bài tập mới
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

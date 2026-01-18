@@ -1,0 +1,213 @@
+<div class="container-fluid px-3">
+    <div class="profile-edit-header-modern">
+        <div class="profile-edit-header-content">
+            <div class="profile-edit-header-text">
+                <h1 class="profile-edit-header-title">Chỉnh sửa thông tin cá nhân</h1>
+                <p class="profile-edit-header-subtitle mb-0">Cập nhật thông tin hồ sơ của bạn</p>
+            </div>
+        </div>
+        <div class="profile-edit-header-actions">
+            <a href="{{ url_for('auth.profile') }}" class="btn btn-light btn-sm">Quay lại hồ sơ</a>
+        </div>
+    </div>
+</div>
+
+<style>
+.profile-edit-header-modern {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 1.5rem 2rem;
+    margin-bottom: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.profile-edit-header-modern::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    right: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+.profile-edit-header-content {
+    flex: 1;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-edit-header-title {
+    color: white;
+    font-size: 1.75rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.profile-edit-header-subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+    margin: 0.25rem 0 0 0;
+}
+
+.profile-edit-header-actions {
+    display: flex;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 1;
+}
+
+.profile-edit-header-actions .btn {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: white;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    transition: all 0.3s ease;
+}
+
+.profile-edit-header-actions .btn:hover {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+    color: white;
+}
+</style>
+
+<div class="container-fluid px-3">
+    <div class="row g-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="profile-avatar-wrapper me-3">
+                            <div class="profile-avatar">
+                                {% set display_name = user.full_name or user.username %}
+                                {% if user.avatar_url %}
+                                    <img src="{{ user.avatar_url }}" alt="{{ display_name }}">
+                                {% else %}
+                                    {{ (display_name|default('U'))[0]|upper }}
+                                {% endif %}
+                            </div>
+                            <label class="profile-avatar-upload">
+                                <input type="file" name="avatar" accept="image/*">
+                            </label>
+                        </div>
+                        <div>
+                            <h2 class="mb-1" style="font-size:1.4rem; font-weight:600;">{{ display_name }}</h2>
+                            <div class="text-muted small">
+                                {{ user.email }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <form id="edit-profile-form" method="POST" enctype="multipart/form-data" class="auth-form" novalidate>
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            <h6 class="mb-3 fw-bold">Thông tin cơ bản</h6>
+
+                            <div class="row">
+                                <div class="col-md-12 mb-3">
+                                    <label for="full_name" class="form-label">{{ form.full_name.label.text }}</label>
+                                    {{ form.full_name(
+                                        class="form-control" + (" is-invalid" if form.full_name.errors else ""),
+                                        placeholder="Nguyễn Văn A"
+                                    ) }}
+                                    {% if form.full_name.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.full_name.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="phone" class="form-label">{{ form.phone.label.text }}</label>
+                                    {{ form.phone(
+                                        class="form-control" + (" is-invalid" if form.phone.errors else ""),
+                                        placeholder="0912345678"
+                                    ) }}
+                                    {% if form.phone.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.phone.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="date_of_birth" class="form-label">{{ form.date_of_birth.label.text }}</label>
+                                    {{ form.date_of_birth(
+                                        class="form-control" + (" is-invalid" if form.date_of_birth.errors else ""),
+                                        type="date"
+                                    ) }}
+                                    {% if form.date_of_birth.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.date_of_birth.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="gender" class="form-label">{{ form.gender.label.text }}</label>
+                                    {{ form.gender(
+                                        class="form-select" + (" is-invalid" if form.gender.errors else "")
+                                    ) }}
+                                    {% if form.gender.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.gender.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+
+                                <div class="col-md-6 mb-3">
+                                    <label for="address" class="form-label">{{ form.address.label.text }}</label>
+                                    {{ form.address(
+                                        class="form-control" + (" is-invalid" if form.address.errors else ""),
+                                        placeholder="123 Đường ABC, Quận XYZ"
+                                    ) }}
+                                    {% if form.address.errors %}
+                                        <div class="invalid-feedback">
+                                            {% for error in form.address.errors %}
+                                                {{ error }}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm mt-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="submit" form="edit-profile-form" class="btn btn-primary">Lưu thay đổi</button>
+            <a href="{{ url_for('auth.profile') }}" class="btn btn-outline-secondary">Hủy</a>
+        </div>
+    </div>
+</div>
+
+
+
